@@ -72,6 +72,7 @@ button.alt{background:#fff}button:focus-visible{outline:4px solid #fff;outline-o
 #hud .num{font-size:36px}#hud small{display:block;font-size:14px}
 #time{height:8px;background:#5e0c08}#time i{display:block;height:100%;background:var(--gold)}
 #msg{text-align:center;padding:14px 16px;min-height:76px;font-size:clamp(28px,5.4vw,44px);z-index:3}
+.cong{position:absolute;left:0;right:0;top:12%;text-align:center;font-style:normal;font-size:34px;color:#f7c63f;pointer-events:none;animation:cong .7s ease-out forwards}@keyframes cong{to{transform:translateY(-34px);opacity:0}}
 #row{flex:1;min-height:0;display:flex;justify-content:center;padding:0 max(2vw,6px);background:linear-gradient(#0000 86%,var(--gold) 86%);touch-action:none}
 .pl{flex:1 1 0;max-width:210px;height:100%;padding:0;background:none;border-radius:0;min-height:0;touch-action:none;color:#fff;position:relative}
 .pl svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -86,7 +87,7 @@ dl{margin:0;display:grid;gap:0}dl div{display:grid;grid-template-columns:minmax(
 .kq{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kq>div{background:#fff;color:var(--ink);border-radius:8px;padding:14px;text-align:center}.kq h3{margin:0;font-size:19px}.kq .num{display:block;font-size:clamp(84px,16vw,112px);line-height:.95;color:var(--red)}.kq small{font-size:21px;font-weight:700}.kq p{margin-top:6px;font-size:16px}
 </style></head><body>
 <section id="start" class="stage"><div id="hero"></div><h1>Thử thách cân bằng</h1>
-<p class="lead">Giữ chuột vào đĩa để cân bằng, 1 thời điểm chỉ giữ được 1 đĩa.</p>
+<p class="lead">Bấm hoặc giữ vào đĩa để cân bằng, 1 thời điểm chỉ giữ được 1 đĩa.</p>
 <button id="b1">Chơi vòng 1</button></section>
 
 <section id="play" class="stage" hidden><div id="hud"><div><small>Điểm</small><span class="num" id="pts">0</span></div><div style="text-align:right"><small>Đã rơi</small><span class="num" id="brk">0</span></div></div>
@@ -127,11 +128,13 @@ function run(keys,T,evs,done){
  let t=-2.2,last=performance.now(),pts=0,brk=0,cur=null,help=-9,dark=-9,smile=-9,msgT=0,q=[...evs];
  const say=(s,d=2.6)=>{$('msg').textContent=s;msgT=t+d};
  say('Chuẩn bị...',2.2);
+ const nap=(p,x)=>{const o=p.e;p.e=Math.min(1,o+x);const d=(p.e-o)*(p.k==='dom'?45:30);pts+=d;return d};
+ const bam=p=>{if(!p||p.down||p.lock>t||t<0||t>=T)return;const d=Math.round(nap(p,.45));if(d>0){const f=document.createElement('i');f.className='cong num';f.textContent='+'+d;f.onanimationend=()=>f.remove();p.el.append(f)}};
  const pick=x=>{const el=document.elementFromPoint(x.clientX,x.clientY)?.closest('.pl');cur=P.find(p=>p.el===el)||null};
  const row=$('row');
- row.onpointerdown=x=>{x.preventDefault();pick(x)};
+ row.onpointerdown=x=>{x.preventDefault();pick(x);bam(cur)};
  row.onpointermove=x=>{if(x.buttons)pick(x)};
- const up=()=>cur=null,kd=x=>{const p=P[+x.key-1]||((x.key===' '||x.key==='Enter')&&P.find(p=>p.el===document.activeElement));if(p){x.preventDefault();cur=p}};
+ const up=()=>cur=null,kd=x=>{const p=P[+x.key-1]||((x.key===' '||x.key==='Enter')&&P.find(p=>p.el===document.activeElement));if(p){x.preventDefault();cur=p;if(!x.repeat)bam(p)}};
  addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',kd);addEventListener('keyup',up);addEventListener('blur',up);
  const act={
   toi(){dark=t+4.5;const d=P.find(p=>p.k==='dom');d.e=Math.min(d.e,.35);say('Đèn tắt! Món quà tụt nhanh!')},
@@ -146,13 +149,13 @@ function run(keys,T,evs,done){
    while(q[0]&&t>=q[0][0])act[q.shift()[1]]();
    for(const p of P){
     if(p.down){if(t>p.down){p.down=0;p.e=.8}else continue}
-    if(cur===p&&p.lock<t)p.e=Math.min(1,p.e+dt*1.25);
+    if(cur===p&&p.lock<t)nap(p,dt*1.8);
     else if(help<t)p.e-=dt*K[p.k].d*(keys.length>3?1.3:1)*(p.fast>t?1.8:1);
     if(p.e<=0){p.e=0;p.down=t+1.6;brk++;if(msgT<t+1)say(K[p.k].n+' rơi rồi!',1.2)}
-    else pts+=dt*(p.k==='dom'?5:2);
+    else pts+=dt*(p.k==='dom'?1:.5);
    }
   }
-  if(t>msgT)$('msg').textContent=t<1.5?'Giữ chuột vào đĩa!':'';
+  if(t>msgT)$('msg').textContent=t<1.5?'Bấm hoặc giữ vào đĩa!':'';
   $('play').classList.toggle('toi',dark>t);
   for(const p of P){
    const w=(1-p.e),a=calm?w*14:Math.sin(now/130+p.e*3)*w*w*26;
