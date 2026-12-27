@@ -83,6 +83,7 @@ button.alt{background:#fff}button:focus-visible{outline:4px solid #fff;outline-o
 #who svg,#gift svg,#gift2 svg{width:150px;height:150px;margin:auto;display:block}
 dl{margin:0;display:grid;gap:0}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:14px;padding:11px 0;border-top:2px solid #0003}dt{font-weight:700}dd{margin:0}
 @media(max-width:480px){dl div{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}}
+.kq{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kq>div{background:#fff;color:var(--ink);border-radius:8px;padding:14px;text-align:center}.kq h3{margin:0;font-size:19px}.kq .num{display:block;font-size:clamp(60px,12vw,88px)}.kq small{font-size:17px}.kq p{margin-top:6px;font-weight:600;font-size:19px}
 </style></head><body>
 <section id="start" class="stage"><div id="hero"></div><h1>Thử thách cân bằng</h1>
 <p class="lead">Giữ chuột vào đĩa để cân bằng, 1 thời điểm chỉ giữ được 1 đĩa.</p>
@@ -99,7 +100,7 @@ dl{margin:0;display:grid;gap:0}dl div{display:grid;grid-template-columns:minmax(
 
 <section id="who" class="gold" hidden><div id="face"></div><h2>Món quà là một đứa trẻ</h2><p class="lead"><span id="tk"></span> Những gì vừa xảy ra trên sân khấu, ngoài đời có tên khác:</p><dl id="map"></dl><button id="b5">Câu hỏi cuối</button></section>
 
-<section id="end" class="stage" hidden><h2 id="e1"></h2><p class="lead">Còn ngoài đời, bạn thường nghe người ta gọi chuyện sinh con bằng những chữ nào? Và những chữ đó đến từ đâu?</p><button id="b9">Quay lại bài thuyết trình</button><button id="b8" class="alt">Chơi lại từ đầu</button></section>
+<section id="end" class="stage" hidden><h2 id="e1"></h2><p class="lead">Còn ngoài đời, bạn thường nghe người ta gọi chuyện sinh con bằng những chữ nào? Và những chữ đó đến từ đâu?</p><div class="kq"><div><h3>Vòng 1</h3><b class="num" id="p1">0</b><small>điểm</small><p>Rơi <span id="d1">0</span> lần</p></div><div><h3>Vòng 2</h3><b class="num" id="p2">0</b><small>điểm</small><p>Rơi <span id="d2">0</span> lần</p></div></div><button id="b9">Quay lại bài thuyết trình</button><button id="b8" class="alt">Chơi lại từ đầu</button></section>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -170,8 +171,8 @@ function run(keys,T,evs,done){
 const fell=b=>b?`rơi ${b} lần`:'không rơi đĩa nào';
 const G=[...$('g1').children];
 G.forEach(b=>b.onclick=()=>{guess=b.textContent;G.forEach(x=>x.setAttribute('aria-pressed',x===b));$('b3').disabled=false});
-$('b1').onclick=()=>run(['xu','trang','sao'],20,[],(p,b)=>{$('r1t').textContent=`Vòng 1: ${p} điểm, ${fell(b)}`;G.forEach(x=>x.setAttribute('aria-pressed',false));$('b3').disabled=true;go('ask')});
-$('b3').onclick=()=>run(['xu','dom','trang','sao'],35,[[5,'toi'],[11,'cuoi'],[14,'xu'],[20,'sao'],[26,'help'],[32,'cuoi']],(p,b)=>{$('r2t').textContent=`Vòng 2: ${p} điểm, ${fell(b)}`;go('after')});
+$('b1').onclick=()=>run(['xu','trang','sao'],20,[],(p,b)=>{$('p1').textContent=p;$('d1').textContent=b;$('r1t').textContent=`Vòng 1: ${p} điểm, ${fell(b)}`;G.forEach(x=>x.setAttribute('aria-pressed',false));$('b3').disabled=true;go('ask')});
+$('b3').onclick=()=>run(['xu','dom','trang','sao'],35,[[5,'toi'],[11,'cuoi'],[14,'xu'],[20,'sao'],[26,'help'],[32,'cuoi']],(p,b)=>{$('p2').textContent=p;$('d2').textContent=b;$('r2t').textContent=`Vòng 2: ${p} điểm, ${fell(b)}`;go('after')});
 const choose=v=>{take=v;go('wait')};$('yes').onclick=()=>choose(true);$('no').onclick=()=>choose(false);
 $('map').innerHTML=[['Xu, Trăng, Sao','Tiền, giấc ngủ, và công việc cùng thời gian cho riêng mình'],['Chỉ giữ được một đĩa','Một ngày vẫn chỉ có 24 giờ'],['Đèn tắt, món quà tụt nhanh','3 giờ sáng, con khóc'],['Xu tụt nhanh','Bỉm sữa, viện phí, tiền học'],['Sao bị khóa','Nghỉ việc chăm con, lỡ một cơ hội'],['Có người đỡ giúp','Người bạn đời, ông bà, nhà trẻ, chế độ thai sản'],['Món quà tỏa sáng, +40','Phần không ai tính được bằng tiền']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 $('b4').onclick=()=>{$('tk').textContent=`Bạn vừa chọn ${take?'nhận':'không nhận'}.`;go('who')};
