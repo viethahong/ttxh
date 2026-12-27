@@ -99,7 +99,7 @@ dl{margin:0;display:grid;gap:0}dl div{display:grid;grid-template-columns:minmax(
 
 <section id="who" class="gold" hidden><div id="face"></div><h2>Món quà là một đứa trẻ</h2><p class="lead"><span id="tk"></span> Những gì vừa xảy ra trên sân khấu, ngoài đời có tên khác:</p><dl id="map"></dl><button id="b5">Câu hỏi cuối</button></section>
 
-<section id="end" class="stage" hidden><h2 id="e1"></h2><p class="lead">Còn ngoài đời, bạn thường nghe người ta gọi chuyện sinh con bằng những chữ nào? Và những chữ đó đến từ đâu?</p><button id="b8" class="alt">Chơi lại từ đầu</button></section>
+<section id="end" class="stage" hidden><h2 id="e1"></h2><p class="lead">Còn ngoài đời, bạn thường nghe người ta gọi chuyện sinh con bằng những chữ nào? Và những chữ đó đến từ đâu?</p><button id="b9">Quay lại bài thuyết trình</button><button id="b8" class="alt">Chơi lại từ đầu</button></section>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -177,6 +177,7 @@ $('map').innerHTML=[['Xu, Trăng, Sao','Tiền, giấc ngủ, và công việc c
 $('b4').onclick=()=>{$('tk').textContent=`Bạn vừa chọn ${take?'nhận':'không nhận'}.`;go('who')};
 $('b5').onclick=()=>{$('e1').textContent=`Chúng tôi gọi đó là “món quà”, và bạn đã đoán là ${guess.toLowerCase()}.`;go('end')};
 $('b8').onclick=()=>go('start');
+$('b9').onclick=()=>{location.href='https://viethahong.github.io/ttxh'};
 addEventListener('contextmenu',e=>{if(!$('play').hidden)e.preventDefault()});
 }
 </script></body></html>
